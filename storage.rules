@@ -1,0 +1,82 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSafeSegment(val) {
+      return val.matches('^[a-zA-Z0-9_-]{1,128}$');
+    }
+
+    function isSafeFileName(val) {
+      return val.matches('^[a-zA-Z0-9._-]{1,160}$');
+    }
+
+    function isVerifiedOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidProductImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    // Deny all access by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Farmer-submitted marketplace product images
+    // Supports BOTH:
+    //   1) products/{uid}/{fileName}
+    //   2) products/{uid}/{productId}/{fileName} (used by uploadFarmerProductImages)
+    // Note: This app uses a named Firestore database (ai-studio-55946660-70d3-4e4c-94ec-70ee45721cfe),
+    // and Storage rules' firestore.get() can only query the (default) database.
+    // Admin-approved farmer enforcement is therefore verified in firestore.rules on
+    // products/{productId} creation AND in uploadFarmerProductImages() before upload.
+    match /products/{uid}/{fileName} {
+      allow read: if isSafeSegment(uid)
+        && isSafeFileName(fileName);
+
+      allow create, update: if isSafeSegment(uid)
+        && isSafeFileName(fileName)
+        && isVerifiedOwner(uid)
+        && isValidProductImage();
+
+      allow delete: if isSafeSegment(uid)
+        && isSafeFileName(fileName)
+        && isVerifiedOwner(uid);
+    }
+
+    match /products/{uid}/{productId}/{fileName} {
+      // Download URLs are stored only on Firestore product docs whose rules hide
+      // unapproved listings from customers, so approved product images render publicly.
+      allow read: if isSafeSegment(uid)
+        && isSafeSegment(productId)
+        && isSafeFileName(fileName);
+
+      // Only the verified owning farmer/admin may upload valid JPG/PNG/WebP images under 5 MB
+      allow create, update: if isSafeSegment(uid)
+        && isSafeSegment(productId)
+        && isSafeFileName(fileName)
+        && isVerifiedOwner(uid)
+        && isValidProductImage();
+
+      // Only the verified owner may delete their own uploaded images
+      allow delete: if isSafeSegment(uid)
+        && isSafeSegment(productId)
+        && isSafeFileName(fileName)
+        && isVerifiedOwner(uid);
+    }
+
+    // Legacy customer-submitted product images (writes disabled — farmer-only product management)
+    match /customerProducts/{uid}/{productId}/{fileName} {
+      allow read: if isSafeSegment(uid)
+        && isSafeSegment(productId)
+        && isSafeFileName(fileName);
+
+      allow create, update, delete: if false;
+    }
+  }
+}

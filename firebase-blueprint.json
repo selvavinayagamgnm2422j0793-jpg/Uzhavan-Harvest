@@ -1,0 +1,495 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly scoped user account role and display preferences without private PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mobileNumber": { "type": "string", "maxLength": 10, "pattern": "^([6-9][0-9]{9})?$" },
+        "role": { "type": "string", "enum": ["customer", "farmer", "admin"] },
+        "location": { "type": "string", "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 60 },
+        "state": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 10 },
+        "district": { "type": "string", "maxLength": 80 },
+        "districtCode": { "type": "string", "maxLength": 24 },
+        "taluk": { "type": "string", "maxLength": 80 },
+        "village": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 300 },
+        "farmAddress": { "type": "string", "maxLength": 300 },
+        "farmName": { "type": "string", "maxLength": 120 },
+        "profileImage": { "type": "string", "maxLength": 400 },
+        "pinCode": { "type": "string", "maxLength": 6, "pattern": "^([1-9][0-9]{5})?$" },
+        "latitude": { "type": ["number", "null"] },
+        "longitude": { "type": ["number", "null"] },
+        "locationVerified": { "type": "boolean" },
+        "emailVerified": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["active", "pending", "deactivated"] },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "location", "blocked", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner- and admin-only PII record containing email, phone, and default shipping address.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 100 },
+        "postalCode": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "FarmerProfile": {
+      "title": "FarmerProfile",
+      "description": "Public farm storefront profile and verification status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmName": { "type": "string", "maxLength": 120 },
+        "farmerName": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 60 },
+        "state": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 10 },
+        "district": { "type": "string", "maxLength": 80 },
+        "districtCode": { "type": "string", "maxLength": 24 },
+        "taluk": { "type": "string", "maxLength": 80 },
+        "village": { "type": "string", "maxLength": 100 },
+        "pinCode": { "type": "string", "maxLength": 6, "pattern": "^([1-9][0-9]{5})?$" },
+        "latitude": { "type": ["number", "null"] },
+        "longitude": { "type": ["number", "null"] },
+        "locationVerified": { "type": "boolean" },
+        "serviceablePinCodes": { "type": "array", "description": "Optional list of serviceable 6-digit Indian PIN codes." },
+        "location": { "type": "string", "maxLength": 140 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 800 },
+        "acres": { "type": "number" },
+        "rating": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "farmName", "farmerName", "district", "location", "specialty", "bio", "acres", "rating", "imageUrl", "status", "createdAt", "updatedAt"]
+    },
+    "FarmerDocument": {
+      "title": "FarmerDocument",
+      "description": "Owner- and admin-only farmer identity and land verification metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "docType": { "type": "string", "enum": ["land_patta", "identity_card", "organic_certificate", "bank_passbook"] },
+        "docNumberMasked": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "farmerId", "ownerId", "docType", "docNumberMasked", "status", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Agricultural product category managed by administrators.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "description", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Direct-from-farm agricultural listing with live inventory count.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerName": { "type": "string", "maxLength": 100 },
+        "farmName": { "type": "string", "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 120 },
+        "state": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 10 },
+        "district": { "type": "string", "maxLength": 80 },
+        "districtCode": { "type": "string", "maxLength": 24 },
+        "taluk": { "type": "string", "maxLength": 80 },
+        "village": { "type": "string", "maxLength": 100 },
+        "pinCode": { "type": "string", "maxLength": 6, "pattern": "^([1-9][0-9]{5})?$" },
+        "farmLocation": { "type": "string", "maxLength": 180 },
+        "latitude": { "type": ["number", "null"] },
+        "longitude": { "type": ["number", "null"] },
+        "serviceablePinCodes": { "type": "array", "description": "Optional list of serviceable 6-digit Indian PIN codes." },
+        "title": { "type": "string", "maxLength": 120 },
+        "categorySlug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "subcategory": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "pricePerUnit": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "minOrderQty": { "type": "integer" },
+        "stockQty": { "type": "integer" },
+        "stockUnit": { "type": "string", "maxLength": 30 },
+        "lowStockThreshold": { "type": "integer" },
+        "quality": { "type": "string", "maxLength": 60 },
+        "farmingType": { "type": "string", "enum": ["organic", "conventional"] },
+        "organic": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 599 },
+        "images": { "type": "array", "description": "Up to 6 product image URLs (each under 600 characters)." },
+        "harvestDate": { "type": "string", "maxLength": 40 },
+        "expiryDate": { "type": "string", "maxLength": 40 },
+        "deliveryAvailable": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "soldCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "active", "rejected", "out_of_stock"] },
+        "isActive": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "revisionRequest": { "type": "string", "maxLength": 500 },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "farmerId", "ownerId", "farmerName", "farmName", "location", "title", "categorySlug", "description", "pricePerUnit", "unit", "minOrderQty", "stockQty", "lowStockThreshold", "organic", "imageUrl", "harvestDate", "rating", "reviewCount", "soldCount", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryLog": {
+      "title": "InventoryLog",
+      "description": "Immutable inventory ledger tracking every stock mutation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "maxLength": 120 },
+        "farmerOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "changeQty": { "type": "integer" },
+        "previousQty": { "type": "integer" },
+        "newQty": { "type": "integer" },
+        "reason": { "type": "string", "enum": ["restock", "order_deduction", "manual_adjustment", "order_cancel"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "productTitle", "farmerOwnerId", "actorId", "changeQty", "previousQty", "newQty", "reason", "referenceId", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order linked to a specific farmer vendor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "farmerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmName": { "type": "string", "maxLength": 120 },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "maxLength": 120 },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "totalAmount": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["upi", "card", "netbanking", "cod"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "paymentOrderId": { "type": "string", "maxLength": 128 },
+        "paymentRef": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["placed", "confirmed", "processing", "packed", "shipped", "out_for_delivery", "delivered", "cancelled"] },
+        "shippingCity": { "type": "string", "maxLength": 100 },
+        "shippingAddress": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "customerId", "customerName", "farmerId", "farmerOwnerId", "farmName", "productId", "productTitle", "quantity", "unitPrice", "unit", "subtotal", "deliveryFee", "discountAmount", "couponCode", "totalAmount", "commissionAmount", "paymentMethod", "paymentStatus", "paymentOrderId", "paymentRef", "status", "shippingCity", "shippingAddress", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer rating and review on a product listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "customerId", "customerName", "rating", "comment", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time user notification for orders, inventory, or verification updates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "type": { "type": "string", "enum": ["order", "inventory", "verification", "payment", "system", "product_submitted", "product_approved", "product_rejected", "product_modification", "product_revision_requested"] },
+        "read": { "type": "boolean" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "read", "orderId", "createdAt"]
+    },
+    "ProductApprovalHistory": {
+      "title": "ProductApprovalHistory",
+      "description": "Immutable audit trail of product submission, edit, approval, and rejection events.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "maxLength": 120 },
+        "farmerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "enum": ["submitted", "resubmitted", "approved", "rejected", "edited_pending", "revision_requested"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "productTitle", "farmerId", "farmerOwnerId", "adminId", "action", "reason", "timestamp"]
+    },
+    "AiSession": {
+      "title": "AiSession",
+      "description": "Bilingual agricultural advisory chat session owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "language": { "type": "string", "enum": ["en", "ta"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "language", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Message inside an AI Agriculture Assistant conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 4000 },
+        "language": { "type": "string", "enum": ["en", "ta"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "role", "content", "language", "createdAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon configured by platform administrators.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "discountPercent": { "type": "number" },
+        "minOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 180 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountPercent", "minOrder", "active", "description", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global marketplace configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "commissionPercent": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "supportEmail": { "type": "string", "maxLength": 140 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commissionPercent", "deliveryFee", "freeDeliveryThreshold", "supportEmail", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Customer persisted shopping cart item.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantity": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "customerId", "quantity", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Customer saved wishlist item.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "customerId", "createdAt"]
+    },
+    "Payout": {
+      "title": "Payout",
+      "description": "Farmer settlement payout record managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmName": { "type": "string", "maxLength": 120 },
+        "grossAmount": { "type": "number" },
+        "commission": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid"] },
+        "reference": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "farmerId", "farmerOwnerId", "farmName", "grossAmount", "commission", "netAmount", "status", "reference", "createdAt", "updatedAt"]
+    },
+    "IndiaState": {
+      "title": "IndiaState",
+      "description": "Master administrative override/record for an Indian State or Union Territory.",
+      "type": "object",
+      "properties": {
+        "stateId": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "stateName": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 10 },
+        "type": { "type": "string", "enum": ["STATE", "UNION_TERRITORY"] },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["stateId", "stateName", "stateCode", "type", "isActive", "updatedAt"]
+    },
+    "IndiaDistrict": {
+      "title": "IndiaDistrict",
+      "description": "Master administrative district record linked to a State/UT.",
+      "type": "object",
+      "properties": {
+        "districtId": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9_\\-]+$" },
+        "districtName": { "type": "string", "maxLength": 100 },
+        "stateId": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "districtCode": { "type": "string", "maxLength": 24 },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["districtId", "districtName", "stateId", "districtCode", "isActive", "updatedAt"]
+    },
+    "IndiaTaluk": {
+      "title": "IndiaTaluk",
+      "description": "Master administrative taluk/tehsil/mandal record linked to a District.",
+      "type": "object",
+      "properties": {
+        "talukId": { "type": "string", "maxLength": 128, "pattern": "^[a-z0-9_\\-]+$" },
+        "talukName": { "type": "string", "maxLength": 100 },
+        "districtId": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9_\\-]+$" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["talukId", "talukName", "districtId", "isActive", "updatedAt"]
+    },
+    "LocationMeta": {
+      "title": "LocationMeta",
+      "description": "Location database version metadata managed by administrators.",
+      "type": "object",
+      "properties": {
+        "version": { "type": "string", "maxLength": 40 },
+        "sourceUrl": { "type": "string", "maxLength": 200 },
+        "lastUpdated": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["version", "sourceUrl", "lastUpdated", "updatedAt"]
+    },
+    "MobileIndex": {
+      "title": "MobileIndex",
+      "description": "Uniqueness index for registered 10-digit Indian mobile numbers.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mobileNumber": { "type": "string", "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "mobileNumber", "createdAt"]
+    },
+    "CustomerProduct": {
+      "title": "CustomerProduct",
+      "description": "Customer-submitted agricultural product listing requiring admin approval before appearing publicly.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "images": { "type": "array", "description": "Up to 6 HTTPS image URLs (Firebase Storage or external HTTPS links)." },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "enum": ["kg", "gram", "litre", "packet", "piece"] },
+        "expectedPrice": { "type": "number" },
+        "location": { "type": "string", "maxLength": 200 },
+        "state": { "type": "string", "maxLength": 80 },
+        "stateCode": { "type": "string", "maxLength": 10 },
+        "district": { "type": "string", "maxLength": 80 },
+        "districtCode": { "type": "string", "maxLength": 24 },
+        "taluk": { "type": "string", "maxLength": 80 },
+        "village": { "type": "string", "maxLength": 100 },
+        "pinCode": { "type": "string", "maxLength": 6, "pattern": "^([1-9][0-9]{5})?$" },
+        "contactNumber": { "type": "string", "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "customerId", "customerName", "productName", "category", "description", "images", "quantity", "unit", "expectedPrice", "location", "state", "district", "village", "contactNumber", "approvalStatus", "rejectionReason", "approvedBy", "approvedAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Admin UID registry." },
+    "/registeredMobiles/{mobile}": { "schema": { "$ref": "#/entities/MobileIndex" }, "description": "Unique Indian mobile number registry." },
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Owner/admin role, profile, and private farm location summary." },
+    "/users/{uid}/private/info": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Owner/admin-only PII." },
+    "/farmerProfiles/{farmerId}": { "schema": { "$ref": "#/entities/FarmerProfile" }, "description": "Public farm vendor profiles (no private full street address)." },
+    "/farmerDocuments/{docId}": { "schema": { "$ref": "#/entities/FarmerDocument" }, "description": "Owner/admin farmer KYC metadata." },
+    "/categories/{slug}": { "schema": { "$ref": "#/entities/Category" }, "description": "Marketplace categories." },
+    "/states/{stateId}": { "schema": { "$ref": "#/entities/IndiaState" }, "description": "Indian States and Union Territories overrides." },
+    "/districts/{districtId}": { "schema": { "$ref": "#/entities/IndiaDistrict" }, "description": "Indian Districts master records." },
+    "/taluks/{talukId}": { "schema": { "$ref": "#/entities/IndiaTaluk" }, "description": "Indian Taluks/Tehsils/Mandals master records." },
+    "/settings/locations": { "schema": { "$ref": "#/entities/LocationMeta" }, "description": "Location database version metadata." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Agricultural product listings." },
+    "/customerProducts/{productId}": { "schema": { "$ref": "#/entities/CustomerProduct" }, "description": "Customer-submitted agricultural product listings pending admin approval." },
+    "/inventoryLogs/{logId}": { "schema": { "$ref": "#/entities/InventoryLog" }, "description": "Stock mutation ledger." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Multi-vendor customer orders." },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/Review" }, "description": "Customer reviews." },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Real-time notifications." },
+    "/aiSessions/{sessionId}": { "schema": { "$ref": "#/entities/AiSession" }, "description": "AI advisor chat sessions." },
+    "/aiSessions/{sessionId}/messages/{messageId}": { "schema": { "$ref": "#/entities/AiMessage" }, "description": "AI advisor chat turns." },
+    "/coupons/{code}": { "schema": { "$ref": "#/entities/Coupon" }, "description": "Promotional discount coupons." },
+    "/settings/platform": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Global marketplace configuration." },
+    "/carts/{uid}/items/{productId}": { "schema": { "$ref": "#/entities/CartItem" }, "description": "Customer shopping cart items." },
+    "/wishlists/{uid}/items/{productId}": { "schema": { "$ref": "#/entities/WishlistItem" }, "description": "Customer wishlist items." },
+    "/payouts/{payoutId}": { "schema": { "$ref": "#/entities/Payout" }, "description": "Farmer settlement records." },
+    "/productApprovalHistory/{historyId}": { "schema": { "$ref": "#/entities/ProductApprovalHistory" }, "description": "Immutable product approval audit trail." }
+  }
+}

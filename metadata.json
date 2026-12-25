@@ -1,0 +1,6 @@
+{
+  "name": "Uzhavan Harvest",
+  "description": "AI-powered multi-vendor agriculture marketplace connecting verified farmers directly with customers, featuring Gemini crop advisory, smart inventory tracking, real-time order updates, and dedicated Admin, Farmer, and Customer dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
